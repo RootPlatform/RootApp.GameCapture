@@ -72,11 +72,14 @@ blue and white quadrants with a yellow bar moving across the middle, so a captur
 
 ```
 RootTestGame [--width <n>] [--height <n>] [--format bgra|rgba|rgb10a2|fp16] [--exit-after <seconds>] [--title <text>]
+             [--adapter <HHHHHHHH:LLLLLLLL>]
 ```
 
-It prints `window=0x<hwnd> pid=<pid> format=<format>` on its first line and reads commands on standard input:
-`resize <width> <height>` (client area), `probe` (prints its own back buffer at the four quadrant centres) and
-`quit`. `fp16` draws in a 16-bit float swap chain, which is how an HDR game looks to the hook.
+It prints `window=0x<hwnd> pid=<pid> format=<format> adapter=<luid> <name>` on its first line and reads commands on
+standard input: `resize <width> <height>` (client area), `probe` (prints its own back buffer at the four quadrant
+centres) and `quit`. `fp16` draws in a 16-bit float swap chain, which is how an HDR game looks to the hook.
+`--adapter` renders on the GPU with that LUID (high and low part in hex) instead of the default one, to test a game on
+another GPU than the capturing program's.
 
 Root's explicit end-to-end tests (`GameCaptureHarnessTests` in RootApp.Client.Desktop) start it, capture it
 through the helper and check the frames.

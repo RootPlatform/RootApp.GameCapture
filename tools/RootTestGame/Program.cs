@@ -8,11 +8,11 @@ using Vortice.Mathematics;
 
 namespace RootTestGame;
 
-internal sealed record GameOptions(int Width, int Height, Format Format, int ExitAfterSeconds, string Title)
+internal sealed record GameOptions(int Width, int Height, Format Format, int ExitAfterSeconds, string Title, string? Adapter)
 {
     public static GameOptions Parse(string[] args)
     {
-        var options = new GameOptions(960, 540, Format.B8G8R8A8_UNorm, 0, "Root Test Game");
+        var options = new GameOptions(960, 540, Format.B8G8R8A8_UNorm, 0, "Root Test Game", null);
         for (var i = 0; i + 1 < args.Length; i += 2)
         {
             var value = args[i + 1];
@@ -22,6 +22,7 @@ internal sealed record GameOptions(int Width, int Height, Format Format, int Exi
                 "--height" => options with { Height = int.Parse(value, CultureInfo.InvariantCulture) },
                 "--exit-after" => options with { ExitAfterSeconds = int.Parse(value, CultureInfo.InvariantCulture) },
                 "--title" => options with { Title = value },
+                "--adapter" => options with { Adapter = value },
                 "--format" => options with
                 {
                     Format = value switch
@@ -85,17 +86,28 @@ internal static unsafe partial class Program
             return 1;
         s_width = options.Width;
         s_height = options.Height;
-        ShowWindow(window, ShowNoActivate);
-        Console.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"window=0x{window:X} pid={Environment.ProcessId} format={options.Format}"));
-        Console.Out.Flush();
-        new Thread(() => readCommands(window)) { IsBackground = true, Name = "commands" }.Start();
 
-        D3D11.D3D11CreateDevice(null, DriverType.Hardware, DeviceCreationFlags.BgraSupport, null!, out ID3D11Device device, out ID3D11DeviceContext context)
+        using var factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false);
+        using var adapter = options.Adapter == null ? null : findAdapter(factory, options.Adapter);
+        D3D11.D3D11CreateDevice(
+                adapter,
+                adapter == null ? DriverType.Hardware : DriverType.Unknown,
+                DeviceCreationFlags.BgraSupport,
+                null!,
+                out ID3D11Device device,
+                out ID3D11DeviceContext context
+            )
             .CheckError();
         using var deviceOwner = device;
         using var contextOwner = context;
         using var context1 = context.QueryInterface<ID3D11DeviceContext1>();
-        using var factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false);
+        string adapterName = adapterOf(device);
+
+        ShowWindow(window, ShowNoActivate);
+        Console.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"window=0x{window:X} pid={Environment.ProcessId} format={options.Format} adapter={adapterName}"));
+        Console.Out.Flush();
+        new Thread(() => readCommands(window)) { IsBackground = true, Name = "commands" }.Start();
+
         using var swapChain = factory.CreateSwapChainForHwnd(
             device,
             window,
@@ -157,6 +169,30 @@ internal static unsafe partial class Program
         }
         target.Dispose();
         return 0;
+    }
+
+    //An adapter by its LUID as "HHHHHHHH:LLLLLLLL" (high part, low part, hex), for a test on a second GPU.
+    private static IDXGIAdapter1 findAdapter(IDXGIFactory2 factory, string luid)
+    {
+        for (uint index = 0; factory.EnumAdapters1(index, out var adapter).Success; index++)
+        {
+            var id = adapter.Description1.Luid;
+            if (string.Equals(string.Create(CultureInfo.InvariantCulture, $"{id.HighPart:X8}:{id.LowPart:X8}"), luid, StringComparison.OrdinalIgnoreCase))
+                return adapter;
+            adapter.Dispose();
+        }
+        throw new ArgumentException($"no adapter {luid}");
+    }
+
+    private static string adapterOf(ID3D11Device device)
+    {
+        using var dxgi = device.QueryInterface<IDXGIDevice>();
+        dxgi.GetAdapter(out var adapter).CheckError();
+        using (adapter)
+        {
+            var description = adapter.Description;
+            return string.Create(CultureInfo.InvariantCulture, $"{description.Luid.HighPart:X8}:{description.Luid.LowPart:X8} {description.Description}");
+        }
     }
 
     private static ID3D11RenderTargetView createTarget(ID3D11Device device, IDXGISwapChain1 swapChain)
