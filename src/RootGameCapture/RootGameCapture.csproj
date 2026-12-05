@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RootGameCapture</AssemblyName>
+    <RootNamespace>RootGameCapture</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>0.1.0</Version>
+    <Product>Root Game Capture Helper</Product>
+    <Copyright>Licensed under the GNU General Public License, version 2 or later</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RootGameCapture.Tests" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\..\hook')">
+    <None Include="..\..\hook\*.dll;..\..\hook\*.exe" Link="hook\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
