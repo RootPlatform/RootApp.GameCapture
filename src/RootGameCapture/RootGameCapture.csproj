@@ -9,6 +9,8 @@
     <AssemblyName>RootGameCapture</AssemblyName>
     <RootNamespace>RootGameCapture</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>0.1.0</Version>
     <Product>Root Game Capture Helper</Product>

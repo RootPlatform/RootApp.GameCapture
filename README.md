@@ -65,6 +65,16 @@ dotnet build RootApp.GameCapture.slnx
 dotnet tests/RootGameCapture.Tests/bin/Debug/net10.0-windows/RootGameCapture.Tests.dll
 ```
 
+A release build is a single Native AOT exe that needs no .NET runtime (it needs the Visual Studio C++ tools to
+link, and `hook/` filled first):
+
+```powershell
+dotnet publish src/RootGameCapture/RootGameCapture.csproj -c Release -r win-x64 -o artifacts/publish
+```
+
+The x64 helper uses the 32-bit hook files for 32-bit games. Ship the hook files exactly as fetched:
+re-signing or otherwise changing them changes their hashes, and the helper then refuses to run them.
+
 ## Test game
 
 `tools/RootTestGame` is a small Direct3D 11 program to capture instead of a real game. It draws red, green,
