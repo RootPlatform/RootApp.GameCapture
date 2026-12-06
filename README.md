@@ -4,15 +4,16 @@
 that ships with OBS Studio, and hands the result to another program (the Root desktop app) as a shared
 Direct3D texture.
 
-This program is free software under the GNU General Public License, version 2 or (at your option) any later
-version. See [LICENSE](LICENSE).
+Copyright (C) 2026 Root Communications, Inc. This program is free software under the GNU General Public
+License, version 2 or (at your option) any later version. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 It is not made, endorsed or supported by the OBS Project. "OBS" and "OBS Studio" are the OBS Project's names;
 they appear here only to say where the hook files come from.
 
 ## Status
 
-Local demo. Not shipped to anyone.
+Root's Windows app packages it in release builds once its release switch is on, which has not happened yet.
+Every version Root ships has a source release here (see "Source releases").
 
 ## What it does
 
@@ -57,6 +58,33 @@ Get them with:
 
 The script downloads the pinned release (or takes `-Zip <path>`), checks the zip's hash, extracts the files to
 `hook/`, and checks each file's hash and signature. The build copies `hook/` next to the helper.
+
+## Notices and source releases
+
+The build copies four text files next to the helper, and they ship with it:
+
+| File | What it is |
+| --- | --- |
+| `LICENSE.txt` | GNU GPL version 2 ([LICENSE](LICENSE)) |
+| `LICENSE-GPL3.txt` | GNU GPL version 3 ([LICENSE-GPL3](LICENSE-GPL3)) |
+| `NOTICE.txt` | Copyright notices, the OBS Studio credit, and the licenses of the code inside the hook ([NOTICE](NOTICE)) |
+| `SOURCE.txt` | Where the complete source is ([SOURCE.txt](SOURCE.txt)) |
+
+Root distributes the OBS Studio files under GPL version 3, which their "or any later version" grant allows. The
+hook is compiled with the Khronos Vulkan headers 1.3.216, which are Apache-2.0 only, and Apache-2.0 works with GPL
+version 3 but not version 2.
+
+Each helper version Root ships needs a GitHub release `v<version>` here with the complete source:
+
+1. Bump `<Version>` in `src/RootGameCapture/RootGameCapture.csproj` and the version in `SOURCE.txt`.
+2. Tag the commit `v<version>` and push the tag.
+3. Run `./scripts/build-source-release.ps1 -Publish`. It packs the helper's source at the tag, downloads OBS
+   Studio's source release (checking its hash), obs-deps, Detours and the Vulkan headers, writes `SHA256SUMS`, and
+   creates the release.
+
+Do this before a Root build carrying that version reaches anyone outside Root, and never delete a release. When
+moving to another OBS Studio version, update the pins in both scripts, `HookFiles.cs`, `NOTICE` and `SOURCE.txt`
+together; the tests check that they agree.
 
 ## Build and test
 

@@ -14,11 +14,19 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>0.1.0</Version>
     <Product>Root Game Capture Helper</Product>
-    <Copyright>Licensed under the GNU General Public License, version 2 or later</Copyright>
+    <Company>Root Communications, Inc.</Company>
+    <Copyright>Copyright (C) 2026 Root Communications, Inc. Licensed under the GNU General Public License, version 2 or later</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="RootGameCapture.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\LICENSE-GPL3" Link="LICENSE-GPL3.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\NOTICE" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\SOURCE.txt" Link="SOURCE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup Condition="Exists('..\..\hook')">

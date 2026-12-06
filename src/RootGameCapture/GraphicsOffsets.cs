@@ -1,3 +1,9 @@
+// Root Game Capture Helper. Copyright (C) 2026 Root Communications, Inc.
+// Structure layout translated to C# in 2026 from OBS Studio's
+// shared/obs-hook-config/graphics-hook-info.h, and the key names of its get-graphics-offsets
+// output, copyright the OBS Studio contributors.
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 using System.Globalization;
 using System.Runtime.InteropServices;
 

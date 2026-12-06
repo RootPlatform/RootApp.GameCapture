@@ -1,0 +1,27 @@
+Source code for Root Game Capture
+
+The complete corresponding source code for RootGameCapture.exe and the six
+OBS Studio files it runs is at:
+
+  https://github.com/RootPlatform/RootApp.GameCapture/releases/tag/v0.1.0
+
+That release holds:
+
+  RootApp.GameCapture-v0.1.0-source.tar.gz
+      Root Game Capture Helper's source, tag v0.1.0
+  OBS-Studio-33.0.3-Sources.tar.gz
+      OBS Studio's 33.0.3 source release
+  obs-deps-2026-10-23.tar.gz
+      the dependency build scripts OBS Studio 33.0.3 used (obs-deps, tag 2026-10-23)
+  Detours-e4bfd6b03e50de46b47abfbd1e46b384f0c5f833.tar.gz
+      Microsoft Detours at the commit those scripts build
+  Vulkan-Headers-1.3.216.tar.gz
+      the Khronos Vulkan headers OBS Studio 33.0.3 was compiled with
+  SHA256SUMS
+      the SHA-256 of the six OBS Studio files and of every archive above
+
+OBS Studio 33.0.3's source is also at
+https://github.com/obsproject/obs-studio/tree/33.0.3
+
+If a link stops working, contact Root through the support form at
+https://www.rootapp.com and Root will provide the source.
