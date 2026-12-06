@@ -8,11 +8,11 @@ using Vortice.Mathematics;
 
 namespace RootTestGame;
 
-internal sealed record GameOptions(int Width, int Height, Format Format, int ExitAfterSeconds, string Title, string? Adapter)
+internal sealed record GameOptions(int Width, int Height, Format Format, int ExitAfterSeconds, string Title, string? Adapter, float Level)
 {
     public static GameOptions Parse(string[] args)
     {
-        var options = new GameOptions(960, 540, Format.B8G8R8A8_UNorm, 0, "Root Test Game", null);
+        var options = new GameOptions(960, 540, Format.B8G8R8A8_UNorm, 0, "Root Test Game", null, 1);
         for (var i = 0; i + 1 < args.Length; i += 2)
         {
             var value = args[i + 1];
@@ -23,6 +23,7 @@ internal sealed record GameOptions(int Width, int Height, Format Format, int Exi
                 "--exit-after" => options with { ExitAfterSeconds = int.Parse(value, CultureInfo.InvariantCulture) },
                 "--title" => options with { Title = value },
                 "--adapter" => options with { Adapter = value },
+                "--level" => options with { Level = float.Parse(value, CultureInfo.InvariantCulture) },
                 "--format" => options with
                 {
                     Format = value switch
@@ -61,6 +62,7 @@ internal static unsafe partial class Program
     private static int s_requestedWidth;
     private static int s_requestedHeight;
     private static int s_probe;
+    private static float s_level;
 
     private static int Main(string[] args)
     {
@@ -86,6 +88,7 @@ internal static unsafe partial class Program
             return 1;
         s_width = options.Width;
         s_height = options.Height;
+        s_level = options.Level;
 
         using var factory = DXGI.CreateDXGIFactory2<IDXGIFactory2>(false);
         using var adapter = options.Adapter == null ? null : findAdapter(factory, options.Adapter);
@@ -162,7 +165,7 @@ internal static unsafe partial class Program
                 swapChain.ResizeBuffers(0, (uint)s_width, (uint)s_height, Format.Unknown, SwapChainFlags.None).CheckError();
                 target = createTarget(device, swapChain);
             }
-            draw(context, context1, target, s_width, s_height, frames++);
+            draw(context, context1, target, s_width, s_height, frames++, Volatile.Read(ref s_level));
             if (Interlocked.Exchange(ref s_probe, 0) != 0)
                 probe(device, context, swapChain);
             swapChain.Present(1, PresentFlags.None);
@@ -201,17 +204,19 @@ internal static unsafe partial class Program
         return device.CreateRenderTargetView(buffer);
     }
 
-    private static void draw(ID3D11DeviceContext context, ID3D11DeviceContext1 context1, ID3D11RenderTargetView target, int width, int height, long frame)
+    //level scales every color, for HDR tests: above 1 is brighter than SDR white in a 16-bit float game (scRGB), and
+    //in a 10-bit game it sets the HDR10 code.
+    private static void draw(ID3D11DeviceContext context, ID3D11DeviceContext1 context1, ID3D11RenderTargetView target, int width, int height, long frame, float level)
     {
         int halfWidth = width / 2;
         int halfHeight = height / 2;
-        context.ClearRenderTargetView(target, new Color4(0.1f, 0.1f, 0.1f, 1f));
-        fill(context1, target, new Color4(1f, 0f, 0f, 1f), 0, 0, halfWidth, halfHeight);
-        fill(context1, target, new Color4(0f, 1f, 0f, 1f), halfWidth, 0, width, halfHeight);
-        fill(context1, target, new Color4(0f, 0f, 1f, 1f), 0, halfHeight, halfWidth, height);
-        fill(context1, target, new Color4(1f, 1f, 1f, 1f), halfWidth, halfHeight, width, height);
+        context.ClearRenderTargetView(target, new Color4(0.1f * level, 0.1f * level, 0.1f * level, 1f));
+        fill(context1, target, new Color4(level, 0f, 0f, 1f), 0, 0, halfWidth, halfHeight);
+        fill(context1, target, new Color4(0f, level, 0f, 1f), halfWidth, 0, width, halfHeight);
+        fill(context1, target, new Color4(0f, 0f, level, 1f), 0, halfHeight, halfWidth, height);
+        fill(context1, target, new Color4(level, level, level, 1f), halfWidth, halfHeight, width, height);
         int x = (int)(frame * 6 % Math.Max(1, width - 40));
-        fill(context1, target, new Color4(1f, 1f, 0f, 1f), x, halfHeight - 12, x + 40, halfHeight + 12);
+        fill(context1, target, new Color4(level, level, 0f, 1f), x, halfHeight - 12, x + 40, halfHeight + 12);
     }
 
     private static void fill(ID3D11DeviceContext1 context, ID3D11RenderTargetView target, Color4 color, int left, int top, int right, int bottom)
@@ -271,6 +276,10 @@ internal static unsafe partial class Program
                 else if (parts is ["probe"])
                 {
                     Interlocked.Exchange(ref s_probe, 1);
+                }
+                else if (parts is ["level", var level])
+                {
+                    Volatile.Write(ref s_level, float.Parse(level, CultureInfo.InvariantCulture));
                 }
             }
         }
