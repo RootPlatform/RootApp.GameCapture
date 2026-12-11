@@ -23,6 +23,8 @@ Every version Root ships has a source release here (see "Source releases").
 3. Talks to the hook over its named events, mutexes, shared memory and log pipe, the same way OBS Studio's
    own game capture does.
 4. Each time the hook has a shared texture ready, prints its handle, size and format on standard output.
+5. Leaves the game to any other program capturing it through the same hook, such as OBS Studio: it does not
+   start when one already is, and it stops when one starts, so the hook restarts for that program.
 
 The hook copies each frame into that texture inside the game. The program reading the texture opens it with
 `ID3D11Device::OpenSharedResource` on the same GPU.

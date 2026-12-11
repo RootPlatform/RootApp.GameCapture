@@ -25,6 +25,21 @@ internal static partial class Native
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool IsWow64Process(SafeWaitHandle process, [MarshalAs(UnmanagedType.Bool)] out bool wow64);
+
+    [LibraryImport("ntdll.dll")]
+    private static partial int NtQueryObject(SafeWaitHandle handle, int informationClass, out ObjectBasicInformation information, int length, out int returnLength);
+
+    public static uint? HandleCount(SafeWaitHandle handle) =>
+        NtQueryObject(handle, 0, out var information, Marshal.SizeOf<ObjectBasicInformation>(), out _) == 0 ? information.HandleCount : null;
+}
+
+[StructLayout(LayoutKind.Sequential, Size = 56)]
+internal struct ObjectBasicInformation
+{
+    public uint Attributes;
+    public uint GrantedAccess;
+    public uint HandleCount;
+    public uint PointerCount;
 }
 
 internal sealed class ProcessWaitHandle : WaitHandle

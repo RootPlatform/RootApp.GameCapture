@@ -12,7 +12,7 @@
     <IsAotCompatible>true</IsAotCompatible>
     <PublishAot>true</PublishAot>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>Root Game Capture Helper</Product>
     <Company>Root Communications, Inc.</Company>
     <Copyright>Copyright (C) 2026 Root Communications, Inc. Licensed under the GNU General Public License, version 2 or later</Copyright>

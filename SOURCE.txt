@@ -3,12 +3,12 @@ Source code for Root Game Capture
 The complete corresponding source code for RootGameCapture.exe and the six
 OBS Studio files it runs is at:
 
-  https://github.com/RootPlatform/RootApp.GameCapture/releases/tag/v0.1.0
+  https://github.com/RootPlatform/RootApp.GameCapture/releases/tag/v0.1.1
 
 That release holds:
 
-  RootApp.GameCapture-v0.1.0-source.tar.gz
-      Root Game Capture Helper's source, tag v0.1.0
+  RootApp.GameCapture-v0.1.1-source.tar.gz
+      Root Game Capture Helper's source, tag v0.1.1
   OBS-Studio-33.0.3-Sources.tar.gz
       OBS Studio's 33.0.3 source release
   obs-deps-2026-10-23.tar.gz

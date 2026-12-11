@@ -199,6 +199,7 @@ internal sealed class CaptureController(CaptureOptions options) : IDisposable
     {
         var waited = Stopwatch.StartNew();
         var frames = 0;
+        var others = new OtherCaptureWatch(() => Native.HandleCount(_keepAlive!.SafeWaitHandle));
         WaitHandle[] handles = [_ready!, _process!, stop.WaitHandle];
         while (true)
         {
@@ -216,6 +217,12 @@ internal sealed class CaptureController(CaptureOptions options) : IDisposable
             if (!Native.IsWindow(window))
             {
                 Output.Line(Protocol.Ended("window-closed"));
+                return 0;
+            }
+            if (others.OtherCaptureJoined(waited.Elapsed))
+            {
+                Output.Log("another capture program opened this game's capture; stopping so the hook restarts for it");
+                Output.Line(Protocol.Ended("another-capture"));
                 return 0;
             }
             if (signalled == 0)
