@@ -152,7 +152,7 @@ One line per message on standard output, UTF-8:
 | `hook <text>` | A log line from the hook inside the game. |
 | `ready texture=0x<handle> width=<n> height=<n> format=<dxgi format> flip=<0\|1> map=<n> window=0x<hwnd>` | A new shared texture, and the window the game draws it for (its client area matches the texture). Sent again whenever the hook rebuilds it (for example when the game resizes). |
 | `failed <reason> <text>` | Capture could not start or stopped working; the helper exits with code 1. |
-| `ended <reason>` | Capture ended normally (`stopped`, `process-exited`, `window-closed`); exit code 0. |
+| `ended <reason>` | Capture ended normally (`stopped`, `process-exited`, `window-closed`, `another-capture`); exit code 0. |
 
 `failed` reasons include `already-captured` (OBS Studio or another program is capturing the game),
 `hook-not-loaded`, `inject-failed`, `no-frames` and `memory-capture` (the game runs on a different GPU than the
